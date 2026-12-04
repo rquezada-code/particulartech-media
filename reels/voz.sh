@@ -16,7 +16,9 @@ for i in 0 1 2 3 4; do
   if [ -z "${FAKE_TTS:-}" ]; then
     edge-tts --voice "$VOICE" --rate=+5% --text "${TEXTS[$i]}" --write-media "voz_tmp/v$n.mp3"
   fi
-  src="voz_tmp/v$n.mp3"; [ -f "$src" ] || src="voz_tmp/v$n.wav"
+  raw="voz_tmp/v$n.mp3"; [ -f "$raw" ] || raw="voz_tmp/v$n.wav"
+  src="voz_tmp/t$n.wav"
+  ffmpeg -y -loglevel error -i "$raw" -af "silenceremove=start_periods=1:start_threshold=-45dB:stop_periods=1:stop_threshold=-45dB:stop_duration=0.15" -ar 44100 -ac 2 "$src"
   dur=$(ffprobe -v error -show_entries format=duration -of csv=p=0 "$src")
   tempo=$(python3 - "$dur" "${MAXD[$i]}" <<'PY'
 import sys
